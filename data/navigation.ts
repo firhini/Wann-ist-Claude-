@@ -10,6 +10,7 @@ export type NavLink = { name: string; pfad: string };
 export const HAUPTNAVI: NavLink[] = [
   { name: "Feiertage", pfad: "/feiertage" },
   { name: "Ferien", pfad: "/ferien" },
+  { name: "Brückentage", pfad: "/brueckentage" },
   { name: "Kalenderwoche", pfad: "/kalenderwoche" },
   { name: "Alltag", pfad: "/alltag" },
   { name: "Eigener Countdown", pfad: "/eigener-countdown" },
@@ -39,6 +40,11 @@ export function fussGruppen(): FussGruppe[] {
       titel: "Feiertage nach Land",
       links: BUNDESLAENDER.map((b) => ({ name: `Feiertage ${b.name}`, pfad: `/feiertage/${b.slug}` })),
     },
+    {
+      titel: "Brückentage nach Land",
+      pfad: "/brueckentage",
+      links: BUNDESLAENDER.map((b) => ({ name: `Brückentage ${b.name}`, pfad: `/brueckentage/${b.slug}` })),
+    },
     { titel: "Jahreszeiten", pfad: "/jahreszeiten", links: nach("jahreszeiten") },
     { titel: "Alltag", pfad: "/alltag", links: nach("alltag") },
     {
@@ -51,6 +57,7 @@ export function fussGruppen(): FussGruppe[] {
       links: [
         { name: "Welche KW haben wir?", pfad: "/kalenderwoche" },
         ...KW_JAHRE.map((j) => ({ name: `Kalenderwochen ${j}`, pfad: `/kalenderwoche/${j}` })),
+        { name: "Arbeitstage im Jahr", pfad: "/arbeitstage" },
         { name: "Tage bis zu einem Datum", pfad: "/tage-bis" },
         { name: "Eigener Countdown", pfad: "/eigener-countdown" },
       ],

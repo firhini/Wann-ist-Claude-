@@ -1,5 +1,7 @@
 import { type Countdown, istVorbei, stand } from "@/lib/countdown";
+import { tagVon } from "@/lib/zeit";
 import { alleCountdowns } from "./alle";
+import { planjahr } from "./brueckentage";
 
 /** Was auf der großen Tafel der Startseite stehen darf: alles außer Alltag und den Länderseiten. */
 export function startTafel(): Countdown[] {
@@ -35,6 +37,18 @@ export function startHubs(now: Date): StartHub[] {
       pfad: "/ferien",
       text: "Schulferien aller 16 Bundesländer aus den Kalendern der Kultusministerkonferenz: Sommer, Herbst, Weihnachten, Winter, Ostern, Pfingsten.",
       naechstes: naechstesIn(alle.filter((c) => c.category === "ferien" && c.slug.startsWith("ferien-")), now),
+    },
+    {
+      name: "Brückentage",
+      pfad: "/brueckentage",
+      text: "Mit welchen Urlaubstagen am meisten Freizeit herauskommt, für jedes Bundesland ausgerechnet.",
+      naechstes: `Planung ${planjahr(tagVon(now))}`,
+    },
+    {
+      name: "Arbeitstage",
+      pfad: "/arbeitstage",
+      text: "Wie viele Arbeitstage das Jahr hat, nach Monat und Bundesland, Feiertage schon abgezogen.",
+      naechstes: "16 Länder, 12 Monate",
     },
     {
       name: "Events",
@@ -88,6 +102,7 @@ export function startSchnell(): { name: string; pfad: string }[] {
     ["/silvester", "Tage bis Silvester"],
     ["/ferien/sommerferien", "Sommerferien"],
     ["/wochenende", "Wochenende"],
+    ["/brueckentage", "Brückentage"],
     ["/ostern", "Ostern"],
     ["/eigener-countdown", "Eigener Countdown"],
   ];
@@ -96,4 +111,4 @@ export function startSchnell(): { name: string; pfad: string }[] {
 }
 
 /** Seiten ohne eigenen Countdown-Datensatz, die als Schnelleinstieg taugen. */
-const EXTRA_SEITEN: string[] = ["/ferien/sommerferien", "/eigener-countdown"];
+const EXTRA_SEITEN: string[] = ["/ferien/sommerferien", "/brueckentage", "/eigener-countdown"];

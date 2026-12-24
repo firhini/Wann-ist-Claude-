@@ -170,3 +170,10 @@ Geprüft: lokaler Netlify-Build ohne Fehler, 88 Tests grün, Anti-Slop ohne Tref
 Marke und Domain auf Nochtage (`nochtage.de`) umgestellt: Konfiguration, zweifarbige Wortmarke, Icon,
 Vorschaubild, Tests, README, `NETLIFY.md`. Geprüft: 88 Tests grün, Build ohne Anti-Slop-Treffer, Smoke-Test über
 alle 608 Seiten ohne Fehler, Kopf und Vorschaubild im Bild kontrolliert.
+
+## Dezember 2026: Verbesserungspaket
+
+- Nachgestellt: eine fünf Tage alte Seite mit falscher Zahl. Die erste Antwort ist jetzt neu berechnet (`REVALIDATED`).
+- Neu: `/brueckentage`, `/brueckentage/<land>` (16), `/arbeitstage`, Schultage auf den Ferienseiten.
+- Sitemap von 605 auf 257 Seiten, die 366 Datumsseiten stehen auf `noindex, follow`.
+- 93 Tests, Smoke-Test über alle Seiten ohne Fehler, Lighthouse Mobil 99/100/100/100, CLS 0.

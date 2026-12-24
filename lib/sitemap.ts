@@ -1,6 +1,6 @@
 import { BUNDESLAENDER } from "@/data/bundeslaender";
 import { KW_JAHRE } from "@/data/kalenderwoche";
-import { ALLE_DATEN, datumPfad } from "@/data/tage";
+import { ALLE_DATEN, DATUMSSEITEN_IM_INDEX, datumPfad } from "@/data/tage";
 import { STAMM } from "@/data/countdowns";
 import { kommendeEvents } from "@/data/events";
 import { FERIENARTEN, alleFerienCountdowns, alleSchulanfangCountdowns } from "@/data/ferien";
@@ -13,7 +13,8 @@ export function sitemapGruppen(): Record<string, string[]> {
   const stamm = (kategorie: string) => STAMM.filter((c) => c.category === kategorie).map((c) => c.pfad);
   const gruppen: Record<string, string[]> = {
     seiten: ["/", "/eigener-countdown", "/kalenderwoche", ...KW_JAHRE.map((j) => `/kalenderwoche/${j}`), "/impressum", "/datenschutz"],
-    "tage-bis": ["/tage-bis", ...ALLE_DATEN.map(datumPfad)],
+    planung: ["/brueckentage", ...BUNDESLAENDER.map((b) => `/brueckentage/${b.slug}`), "/arbeitstage"],
+    "tage-bis": ["/tage-bis", ...(DATUMSSEITEN_IM_INDEX ? ALLE_DATEN.map(datumPfad) : [])],
     feiertage: ["/feiertage", ...stamm("feiertage"), ...BUNDESLAENDER.map((b) => `/feiertage/${b.slug}`)],
     jahreszeiten: ["/jahreszeiten", ...stamm("jahreszeiten")],
     alltag: ["/alltag", ...stamm("alltag")],

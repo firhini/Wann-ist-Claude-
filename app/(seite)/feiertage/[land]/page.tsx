@@ -105,6 +105,10 @@ export default async function Seite({ params }: Props) {
             <p className="mono text-fein mt-3 max-w-text text-ink-soft">
               Grundlage: das Feiertagsgesetz des Landes {b.name}. Bewegliche Feiertage sind nach dem Osterdatum
               berechnet.{" "}
+              <Link href={`/brueckentage/${b.slug}`} className="link">
+                Brückentage {b.inName}
+              </Link>
+              <span aria-hidden="true"> · </span>
               <Link href="/feiertage" className="link">
                 Alle Feste und Feiertage im Überblick
               </Link>

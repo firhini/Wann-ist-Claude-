@@ -16,8 +16,17 @@ import {
   ferienzeiten,
   freierBlock,
   schulanfaenge,
+  schultageBis,
 } from "@/data/ferien";
-import { ALLE_DATEN, datumAusSlug, datumCountdown, datumSlug, ferienAm, sternzeichen } from "@/data/tage";
+import {
+  arbeitstageImJahr,
+  arbeitstageJeMonat,
+  echteBrueckentage,
+  feiertageNachLage,
+  planjahr,
+  urlaubsbloecke,
+} from "@/data/brueckentage";
+import { ALLE_DATEN, DATUMSSEITEN_IM_INDEX, datumAusSlug, datumCountdown, datumSlug, ferienAm, sternzeichen } from "@/data/tage";
 import { istVorbei, stand } from "@/lib/countdown";
 import { eigeneTermine, eigenerAusParametern, eigenerPfad } from "@/lib/eigener";
 import { sitemapGruppen } from "@/lib/sitemap";
@@ -333,8 +342,64 @@ describe("Sitemaps", () => {
   it("enthalten alle indexierbaren Seiten genau einmal", () => {
     const alle = Object.values(sitemapGruppen()).flat();
     expect(new Set(alle).size).toBe(alle.length);
-    expect(alle.length).toBeGreaterThanOrEqual(600);
+    // Ohne die 366 Datumsseiten, die seit Dezember 2026 nicht mehr in den Index sollen.
+    expect(alle.length).toBeGreaterThanOrEqual(240);
+    expect(alle).toContain("/tage-bis");
+    expect(alle.some((p) => p.startsWith("/tage-bis/"))).toBe(DATUMSSEITEN_IM_INDEX);
+    for (const p of ["/brueckentage", "/brueckentage/bayern", "/arbeitstage"]) expect(alle).toContain(p);
     expect(alle).not.toContain("/c");
     expect(alle.some((p) => p.startsWith("/embed"))).toBe(false);
+  });
+});
+
+describe("Brückentage und Arbeitstage", () => {
+  it("zählt Brückentage 2027 und 2028 richtig", () => {
+    // Himmelfahrt ist Donnerstag, der 6. Mai 2027, Fronleichnam Donnerstag, der 27. Mai.
+    expect(echteBrueckentage("BY", 2027).map((b) => iso(b.tag))).toEqual(["2027-05-07", "2027-05-28"]);
+    expect(echteBrueckentage("HH", 2027).map((b) => iso(b.tag))).toEqual(["2027-05-07"]);
+    // Der 3. und der 31. Oktober 2028 sind Dienstage.
+    expect(echteBrueckentage("HH", 2028).map((b) => iso(b.tag))).toEqual(["2028-05-26", "2028-10-02", "2028-10-30"]);
+  });
+
+  it("rechnet Arbeitstage nach", () => {
+    // 2027 hat 261 Tage von Montag bis Freitag. In Hamburg liegen fünf Feiertage darauf, in Bayern acht.
+    expect(feiertageNachLage("HH", 2027).werktags.length).toBe(5);
+    expect(arbeitstageImJahr("HH", 2027)).toBe(256);
+    expect(arbeitstageImJahr("BY", 2027)).toBe(253);
+    // Mai 2027 in Hamburg: 21 Tage Mo bis Fr, minus Himmelfahrt und Pfingstmontag.
+    expect(arbeitstageJeMonat("HH", 2027)[4]).toBe(19);
+  });
+
+  it("jede Urlaubsspanne ist in sich stimmig", () => {
+    for (const b of BUNDESLAENDER)
+      for (const jahr of [2027, 2028]) {
+        const bloecke = urlaubsbloecke(b.code, jahr);
+        expect(bloecke.length, `${b.name} ${jahr}`).toBeGreaterThanOrEqual(5);
+        for (const u of bloecke) {
+          let urlaub = 0;
+          for (let i = 0; i < u.frei; i++) {
+            const t = tagVon(berlin(u.von.y, u.von.m, u.von.d + i, 12));
+            if (![0, 6].includes(wochentag(t)) && !feiertagAm(t, b.code)) urlaub++;
+          }
+          expect(urlaub, `${b.name} ab ${iso(u.von)}`).toBe(u.urlaubstage);
+          expect(tageDiff(u.von, u.bis) + 1).toBe(u.frei);
+        }
+      }
+  });
+
+  it("stellt ab Oktober auf das nächste Jahr um", () => {
+    expect(planjahr({ y: 2026, m: 9, d: 30 })).toBe(2026);
+    expect(planjahr({ y: 2026, m: 10, d: 1 })).toBe(2027);
+  });
+});
+
+describe("Schultage", () => {
+  it("zieht Wochenenden, Feiertage und andere Ferien ab", () => {
+    // Hamburg, vom Montag, 4. Januar 2027 bis zum Freitag, 8. Januar: nur Di, Mi, Do liegen dazwischen.
+    expect(schultageBis({ y: 2027, m: 1, d: 4 }, { y: 2027, m: 1, d: 8 }, "HH")).toBe(3);
+    // Sachsen: Der Buß- und Bettag (Mittwoch, 18. November 2026) ist frei.
+    expect(schultageBis({ y: 2026, m: 11, d: 16 }, { y: 2026, m: 11, d: 20 }, "SN")).toBe(2);
+    // Bayern, ab Heiligabend 2026 bis Montag, 11. Januar 2027: alles Weihnachtsferien.
+    expect(schultageBis({ y: 2026, m: 12, d: 24 }, { y: 2027, m: 1, d: 11 }, "BY")).toBe(0);
   });
 });

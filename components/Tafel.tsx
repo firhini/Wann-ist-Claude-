@@ -49,15 +49,15 @@ export function Tafel({
             >
               <span className="mono text-daten max-sm:col-start-1 max-sm:row-start-2 max-sm:text-fein">
                 {datumTafel(z.datum)}
-                {jahrZeigen ? <span className="max-sm:inline sm:block">{" "}{z.datum.y}</span> : null}
-              </span>
+                {jahrZeigen || z.tage > 330 ? <span className="max-sm:inline sm:block">{" "}{z.datum.y}</span> : null}
+              </span>{" "}
               <Link
                 href={z.pfad}
                 className="display text-zeile link-still max-sm:col-start-1 max-sm:row-start-1"
               >
                 {z.titel}
-              </Link>
-              <span className="mono text-fein hidden lg:block">{z.notiz}</span>
+              </Link>{" "}
+              <span className="mono text-fein hidden lg:block">{z.notiz}</span>{" "}
               <span className="flex items-center justify-end gap-2 text-zeile max-sm:row-span-2">
                 <span className="sr-only">
                   {z.phase === "vor"
@@ -66,7 +66,7 @@ export function Tafel({
                       ? "heute"
                       : "läuft gerade"}
                 </span>
-                <span className="flex items-center gap-2" aria-hidden="true">
+                <span className="flex items-center gap-2" aria-hidden="true" data-nosnippet="">
                   {z.phase === "vor" ? (
                     <>
                       <FlapStatisch text={tausender(z.tage).padStart(2, "0")} />

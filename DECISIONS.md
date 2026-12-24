@@ -316,3 +316,28 @@ nicht zu sehen.
 - Alte Adressen `/og?…` leiten ohne Zwischenspeicherung auf die neuen um.
 - Der Smoke-Test prüft jetzt, dass verschiedene Seiten verschiedene Bilder liefern.
 - Geteilte eigene Countdowns (`/c?…`) waren nicht betroffen: Die Seite wird nie zwischengespeichert.
+
+## Dezember 2026: Aktualität, weniger Masse, mehr Nutzen
+
+**Alte Tageszahlen (Fehler, behoben).** Eine Prüfung aller 605 Seiten am 24.12.2026 ergab: 477 waren zwei bis
+sieben Tage alt, einzelne Seiten über einen Monat. Im Titel und in der Beschreibung stand dadurch eine falsche Zahl.
+Zwei Ursachen: Die nächtliche Funktion hat offenbar nie erfolgreich gelöscht (warum, zeigt nur das
+Netlify-Protokoll), und Next.js liefert eine abgelaufene Seite bis zu ein Jahr lang erst einmal alt aus.
+Jetzt steht `expireTime` in `next.config.ts` auf zwei Stunden: Ist eine Seite älter, wird sie vor der Antwort neu
+berechnet. Das hängt nicht mehr an der nächtlichen Funktion. Sie bleibt als Zusatz und meldet Fehler jetzt im Protokoll.
+
+**Die 366 Datumsseiten sind nicht mehr im Index.** Sie machten 60 Prozent aller Seiten aus und folgen einem Muster.
+Google nennt viele Seiten mit wenig eigenem Nutzen in seinen Spam-Richtlinien ausdrücklich, und am 18.12.2026 ist ein
+Core-Update zu Ende gegangen. Ein Beweis für den Zusammenhang ist das nicht. Die Seiten bleiben erreichbar und
+verlinkt, tragen `noindex, follow` und fehlen in der Sitemap. Rückgängig: `DATUMSSEITEN_IM_INDEX` in `data/tage.ts`.
+
+**Neu: Brückentage und Arbeitstage.** `/brueckentage`, 16 Länderseiten und `/arbeitstage`. Alles ist aus den
+Feiertagsgesetzen und dem KMK-Kalender gerechnet, die ohnehin im Datensatz stehen, es kommt kein neues Datum dazu.
+Ab Oktober zeigen die Seiten das nächste Jahr. Gezählt werden nur landesweite Feiertage. Tage, die nur in einzelnen
+Gemeinden gelten, stehen als Hinweis dabei. Ein Urlaubstag muss mehr als zwei freie Tage bringen, sonst fehlt die Zeile.
+
+**Schultage bis zu den Ferien.** Ohne Wochenenden, Feiertage und andere Ferien. Bewegliche Ferientage legt jede Schule
+selbst fest, deshalb steht bei der Antwort, dass es an der eigenen Schule weniger sein können.
+
+**Startseite ohne Tageszahl in der Beschreibung.** Google übernimmt Beschreibungen mit Verzögerung, eine Tageszahl ist
+dort fast immer veraltet. Die Ziffernblätter der Uhr und der Tafel sind mit `data-nosnippet` markiert.

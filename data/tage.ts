@@ -43,6 +43,12 @@ import { GESETZLICH } from "./feiertage-laender";
 import { FERIEN, FERIENARTEN } from "./ferien";
 
 /**
+ * Dürfen die 366 Datumsseiten in den Google-Index? Seit Dezember 2026 nein: Sie folgen alle demselben
+ * Muster und machten 60 Prozent der Seiten aus (siehe DECISIONS.md). Erreichbar bleiben sie.
+ */
+export const DATUMSSEITEN_IM_INDEX: boolean = false;
+
+/**
  * Datumsseiten: /tage-bis/1-april … /tage-bis/31-dezember, 366 Stück.
  * Jede Seite bekommt Inhalte, die nur für dieses Datum gelten: Wochentage, Tag im Jahr,
  * feste und bewegliche Feste, Ferien in den Ländern, Sternzeichen, Jahreszeit.

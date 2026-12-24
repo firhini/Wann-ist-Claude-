@@ -14,13 +14,10 @@ import { site } from "@/site.config";
 export const revalidate = 3600;
 
 export function generateMetadata(): Metadata {
-  const now = new Date();
-  const erste = naechste(startTafel(), now, 1)[0];
-  const zusatz = erste && erste.phase === "vor" ? ` Als Nächstes: ${erste.titel} in ${erste.tage} ${erste.tage === 1 ? "Tag" : "Tagen"}.` : "";
   return {
     ...metadaten({
       titel: `${site.name}: Wie lange noch bis …? Countdowns für Feiertage und Ferien`,
-      beschreibung: `${site.description}${zusatz}`,
+      beschreibung: site.description,
       pfad: "/",
       og: { t: "Wie lange noch bis …?" },
     }),
@@ -103,9 +100,9 @@ export default function Start() {
           <div className="lg:col-span-5">
             <h2 className="text-kopf">Welche KW haben wir?</h2>
             <p className="mt-3 flex items-end gap-x-3">
-              <span className="zahl zahl-klein">{kw.kw}</span>
+              <span className="zahl zahl-klein">{kw.kw}</span>{" "}
               <span className="display text-kopf pb-1 text-orchid">
-                KW
+                KW{" "}
                 <span className="block text-ink-soft">{kw.jahr}</span>
               </span>
             </p>

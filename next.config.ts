@@ -15,6 +15,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   env: { NEXT_PUBLIC_SITE_URL: SEITEN_URL },
   reactStrictMode: true,
+  // Spätestens nach zwei Stunden darf keine alte Seite mehr ausgeliefert werden: Dann rechnet der Server
+  // sie erst neu und antwortet danach. Ohne diese Grenze gilt ein Jahr, und selten besuchte Seiten
+  // zeigten Google eine tagealte Tageszahl.
+  expireTime: 7200,
   // Die OG-Schriften werden zur Laufzeit per fs gelesen und müssen ins Deployment.
   outputFileTracingIncludes: {
     "/og/[...teile]": ["./assets/og/**"],

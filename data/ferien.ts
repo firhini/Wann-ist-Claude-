@@ -242,6 +242,50 @@ export function ersterSchultag(f: Zeitraum, code: BundeslandCode): Tag {
   return plusTage(freierBlock(f, code).bis, 1);
 }
 
+/** Ist an diesem Tag laut KMK-Kalender in diesem Land unterrichtsfrei? */
+function istFerientag(t: Tag, code: BundeslandCode): boolean {
+  const nr = tagNr(t);
+  return ferienImLand(code).some((f) =>
+    [{ von: f.von, bis: f.bis }, ...f.zusatz].some((z) => tagNr(z.von) <= nr && nr <= tagNr(z.bis)),
+  );
+}
+
+/**
+ * Schultage bis zu einem Termin: Montag bis Freitag ohne landesweite Feiertage und ohne andere Ferien.
+ * Gezählt wird ab morgen bis zum Tag davor. Bewegliche Ferientage legt jede Schule selbst fest, sie
+ * sind deshalb nicht abgezogen. Wo die Zahl steht, muss das dabeistehen.
+ */
+export function schultageBis(heute: Tag, ziel: Tag, code: BundeslandCode): number {
+  let n = 0;
+  for (let t = plusTage(heute, 1); tagNr(t) < tagNr(ziel); t = plusTage(t, 1)) {
+    const wt = wochentag(t);
+    if (wt !== 0 && wt !== 6 && !feiertagAm(t, code) && !istFerientag(t, code)) n++;
+  }
+  return n;
+}
+
+/** Zeile „Schultage bis dahin“, solange die Ferien noch nicht begonnen haben. */
+function schultageZeile(now: Date, f: Ferienzeit, code: BundeslandCode) {
+  const heute = tagVon(now);
+  if (tagNr(f.von) <= tagNr(heute)) return [];
+  const n = schultageBis(heute, f.von, code);
+  return [{ label: "Schultage bis dahin", wert: `${n} ${plural(n, "Tag", "Tage")}` }];
+}
+
+/** Frage nach den Schultagen, solange die Ferien noch nicht begonnen haben. */
+function schultageFrage(now: Date, f: Ferienzeit, code: BundeslandCode, name: string): Faq[] {
+  const heute = tagVon(now);
+  if (tagNr(f.von) <= tagNr(heute)) return [];
+  const n = schultageBis(heute, f.von, code);
+  const kalender = tageDiff(heute, f.von);
+  return [
+    {
+      q: `Wie viele Schultage sind es noch bis zu den ${name} ${land(code).inName}?`,
+      a: `${n} ${plural(n, "Schultag", "Schultage")}, gezählt ab morgen. Bis zum ersten Ferientag sind es ${kalender} ${plural(kalender, "Kalendertag", "Kalendertage")}; Wochenenden, gesetzliche Feiertage und andere Ferien sind abgezogen. Bewegliche Ferientage fehlen in der Rechnung, weil jede Schule sie selbst festlegt. An deiner Schule können es also ein paar Tage weniger sein.`,
+    },
+  ];
+}
+
 /** Gesetzliche Feiertage des Landes, die in den Zeitraum fallen. */
 export function feiertageIn(f: Zeitraum, code: BundeslandCode): { name: string; tag: Tag }[] {
   const out: { name: string; tag: Tag }[] = [];
@@ -408,6 +452,7 @@ export function ferienCountdown(art: Ferienart, code: BundeslandCode): Countdown
       const block = freierBlock(f, code);
       const schule = ersterSchultag(f, code);
       return [
+        ...schultageZeile(now, f, code),
         ...(tagNr(block.von) !== tagNr(f.von) || tagNr(block.bis) !== tagNr(f.bis)
           ? [{ label: "Frei am Stück", wert: `${tageDiff(block.von, block.bis) + 1} Tage` }]
           : []),
@@ -577,6 +622,7 @@ export function ferienFaq(art: Ferienart, code: BundeslandCode, now: Date): Faq[
       a: `Am ${datumMitWochentag(schule)}. Einzelne Schulen können durch bewegliche Ferientage davon abweichen.`,
     },
   ];
+  faq.splice(1, 0, ...schultageFrage(now, f, code, info.name));
   if (parallel.length) {
     faq.push({
       q: `Welche Bundesländer haben gleichzeitig ${info.name}?`,
@@ -631,6 +677,7 @@ export function ferienLandCountdown(code: BundeslandCode): Countdown {
       const f = wahl(now);
       return [
         { label: "Welche Ferien", wert: artName(f) },
+        ...schultageZeile(now, f, code),
         { label: "Erster Schultag danach", wert: datumLang(ersterSchultag(f, code)) },
       ];
     },
@@ -685,6 +732,7 @@ export function ferienLandCountdown(code: BundeslandCode): Countdown {
         q: `Wann sind die nächsten Ferien ${b.inName}?`,
         a: `Die ${artName(f)}: vom ${zeitraumKurz(f.von, f.bis)}.`,
       },
+      ...schultageFrage(now, f, code, artName(f)),
     ];
     if (sommer)
       faq.push({

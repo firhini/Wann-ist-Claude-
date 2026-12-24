@@ -65,8 +65,8 @@ oder mir die Fehlermeldung schicken.
 
 ## Schritt 5: Den nächtlichen Tageswechsel absichern (empfohlen)
 
-Kurz nach Mitternacht lässt eine geplante Funktion alle Seiten neu erzeugen, damit überall die richtige
-Tageszahl steht. Das funktioniert ohne dein Zutun. Mit einem Schlüssel verhinderst du, dass Fremde
+Die richtige Tageszahl hängt nicht an diesem Schritt: Jede Seite, die älter als zwei Stunden ist, wird vor dem
+Ausliefern neu berechnet. Zusätzlich verwirft kurz nach Mitternacht eine geplante Funktion alle alten Seiten. Mit einem Schlüssel verhinderst du, dass Fremde
 dieses Neu-Erzeugen von außen auslösen können.
 
 1. „Project configuration“ → „Environment variables“ → „Add a variable“.
@@ -75,7 +75,7 @@ dieses Neu-Erzeugen von außen auslösen können.
 4. Speichern, dann wieder „Deploys“ → „Trigger deploy“ → „Deploy project“.
 
 Ob die Funktion läuft, siehst du unter „Logs“ → „Functions“ → `tageswechsel`. Dort steht nach der ersten
-Nacht ein Eintrag „Tageswechsel: 200“.
+Nacht ein Eintrag „Tageswechsel: 200“. Steht dort „fehlgeschlagen“, schick mir die Zeile.
 
 ## Schritt 6: Die Domain nochtage.de (one.com) verbinden
 

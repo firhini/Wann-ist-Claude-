@@ -12,11 +12,14 @@ export default async () => {
     console.error("Tageswechsel: Die Variable URL fehlt.");
     return new Response("URL fehlt", { status: 500 });
   }
-  const secret = process.env.CRON_SECRET;
+  // Leerzeichen am Rand gehen in einer Kopfzeile verloren, deshalb auf beiden Seiten abschneiden.
+  const secret = process.env.CRON_SECRET?.trim();
   const antwort = await fetch(`${basis}/api/tageswechsel`, {
     headers: secret ? { authorization: `Bearer ${secret}` } : {},
   });
-  console.log(`Tageswechsel: ${antwort.status}`);
+  const text = (await antwort.text()).slice(0, 200);
+  if (antwort.ok) console.log(`Tageswechsel: ${antwort.status} ${text}`);
+  else console.error(`Tageswechsel fehlgeschlagen: ${antwort.status} ${text}`);
   return new Response(null, { status: antwort.ok ? 200 : 502 });
 };
 

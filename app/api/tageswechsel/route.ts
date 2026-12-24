@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
  * Ist die Variable CRON_SECRET gesetzt, nimmt die Route nur Aufrufe mit diesem Schlüssel an.
  */
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
+  const secret = process.env.CRON_SECRET?.trim();
   if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) {
     return new Response("Nicht erlaubt", { status: 401 });
   }

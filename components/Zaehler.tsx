@@ -48,7 +48,7 @@ export function Uhr({
   const m = Math.floor((sek % 3600) / 60);
   const s = sek % 60;
   return (
-    <span className="uhr flex flex-wrap items-end gap-x-3 gap-y-2" aria-hidden="true">
+    <span className="uhr flex flex-wrap items-end gap-x-3 gap-y-2" aria-hidden="true" data-nosnippet="">
       {mitTagen && (
         <span className="flex items-end gap-1.5">
           <Flap text={zweistellig(tage)} />
@@ -118,11 +118,11 @@ export function Zaehler({
             <span className="sr-only">Noch </span>
             <span className="zahl" aria-live="polite" aria-atomic="true" data-testid="tageszahl">
               {tausender(tage)}
-            </span>
+            </span>{" "}
             <span className="zahl-einheit">{plural(tage, "Tag", "Tage")}</span>
             <span className="sr-only"> {bis}</span>
           </p>
-          <div className="abriss" aria-hidden="true">
+          <div className="abriss" aria-hidden="true" data-nosnippet="">
             <span className="zahl-reihe" data-stellen={String(tage + 1).length}>
               <span className="zahl">{tausender(tage + 1)}</span>
               <span className="zahl-einheit">Tage</span>

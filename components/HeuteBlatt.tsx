@@ -21,9 +21,9 @@ export function HeuteBlatt({ serverNow }: { serverNow: number }) {
       <p className="flex items-end gap-x-3">
         <span className="zahl zahl-klein" suppressHydrationWarning>
           {heute.d}
-        </span>
+        </span>{" "}
         <span className="display text-kopf pb-1 text-orchid" suppressHydrationWarning>
-          {monatName(heute.m)}
+          {monatName(heute.m)}{" "}
           <span className="block text-ink-soft">{heute.y}</span>
         </span>
       </p>

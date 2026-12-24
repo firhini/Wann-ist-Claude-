@@ -7,6 +7,7 @@ import { STAMM } from "@/data/countdowns";
 import { startTafel } from "@/data/start";
 import {
   ALLE_DATEN,
+  DATUMSSEITEN_IM_INDEX,
   datumAusSlug,
   datumCountdown,
   datumName,
@@ -44,6 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     beschreibung: beschreibung(c, s, einheiten(now, s.startZeit), folge ? tagVon(new Date(folge.start)) : null),
     pfad: c.pfad,
     og: { t: datumName(x), d: iso(s.start) },
+    noindex: !DATUMSSEITEN_IM_INDEX,
   });
 }
 

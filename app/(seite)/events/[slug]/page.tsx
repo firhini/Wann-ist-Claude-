@@ -68,7 +68,8 @@ export default async function Seite({ params }: Props) {
             <h1 className="text-frage">{c.question}</h1>
             <p className="display text-plakat mt-6">Vorbei.</p>
             <p className="text-lead mt-6 max-w-text">
-              <strong className="font-semibold">{c.vorbeiText}</strong> Letzter Tag war der {datumLang(ende)}.
+              <strong className="font-semibold">{c.vorbeiText}</strong>
+              {c.getEndDate ? ` Letzter Tag war der ${datumLang(ende)}.` : null}
             </p>
             <p className="mt-6">
               <Link href="/events" className="knopf knopf-voll">
